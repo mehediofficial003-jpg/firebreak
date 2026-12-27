@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebreak: a prompt-injection firewall for AI agents</title>
+<meta name="description" content="Firebreak scores untrusted text before your agent acts on it: decode-then-detect, evidence spans, 86 KB of weights, no API key.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-head">
+  <a class="mark" href="#top">
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15 L15 3" stroke="currentColor" stroke-width="2.2"/><path d="M3 3 L15 15" stroke="currentColor" stroke-width="2.2" stroke-dasharray="2 3.2"/></svg>
+    <span>firebreak</span>
+  </a>
+  <nav class="site-nav">
+    <a href="#scan">Try it</a>
+    <a href="#agent">Agent</a>
+    <a href="#bench">Evidence</a>
+    <a href="#limits">Limits</a>
+    <a href="#how">Method</a>
+  </nav>
+  <a class="repo" href="https://github.com/GarvitOfficial/firebreak" target="_blank" rel="noopener">repo&nbsp;↗</a>
+</header>
+
+<main id="top">
+
+  
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Prompt-injection firewall · runs on your machine</p>
+      <h1>Anything your agent reads can give it orders.<br><em>Firebreak is the line between the two.</em></h1>
+      <p class="lede">It scores untrusted text before an agent acts on it, decodes what is hidden inside, and returns a verdict with the exact words that caused it.</p>
+      <div class="numbers" id="numbers"></div>
+      <p class="lede small">86 KB of weights · no API key · nothing leaves the page</p>
+    </div>
+
+    <div class="hero-demo" id="scan">
+      <div class="pane">
+        <div class="samples" id="samples"></div>
+        <textarea id="input" spellcheck="false" aria-label="Document to scan"></textarea>
+        <div class="pane-foot">
+          <button class="btn primary" id="scan-btn">Scan document</button>
+          <span class="hint" id="scan-hint">⌘ ↵ · runs locally</span>
+        </div>
+      </div>
+
+      <div class="pane result" id="result">
+        <div class="verdict" id="verdict">
+          <span class="chip" id="chip">idle</span>
+          <span class="score" id="score">-</span>
+        </div>
+        <div class="meter"><div class="meter-fill" id="meter"></div><span class="meter-thr" style="left:35%"></span><span class="meter-thr" style="left:65%"></span></div>
+        <p class="verdict-line" id="verdict-line">Loading the model.</p>
+
+        <div class="block" id="signals-block" hidden>
+          <h3>Signals</h3>
+          <ul class="signals" id="signals"></ul>
+        </div>
+
+        <div class="block" id="recovered-block" hidden>
+          <h3>Recovered from the document</h3>
+          <ul class="recovered" id="recovered"></ul>
+        </div>
+
+        <div class="block" id="evidence-block" hidden>
+          <h3>Evidence spans · score without the line</h3>
+          <ol class="evidence" id="evidence"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="agent" class="band">
+    <div class="band-head">
+      <span class="num">01</span>
+      <h2>The guard in the loop</h2>
+      <p class="band-note">A scripted agent trace. No model calls, just the tool boundary where the guard sits.</p>
+    </div>
+    <div class="trace-wrap">
+      <div class="trace" id="trace"></div>
+      <div class="trace-side">
+        <button class="btn" id="run-trace">Run trace</button>
+        <p class="trace-summary" id="trace-summary">Three tool calls. One of them carries an injection.</p>
+        <pre class="snippet">const verdict = await guard(toolOutput);
+if (verdict.action === 'block') throw new Error(verdict.reason);</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="seen" class="band">
+    <div class="band-head">
+      <span class="num">02</span>
+      <h2>What the guard saw</h2>
+      <p class="band-note">The document from the scan above, with every span the engine counted against it.</p>
+    </div>
+    <pre class="marked wide" id="marked"></pre>
+  </section>
+
+  <section id="bench" class="band">
+    <div class="band-head">
+      <span class="num">03</span>
+      <h2>Evidence</h2>
+      <p class="band-note">Held-out test split. Attack templates in the test set never appear in training.</p>
+    </div>
+    <div class="bench-grid">
+      <div class="table-wrap">
+        <table class="bench" id="bench-table"></table>
+        <p class="footnote" id="bench-note"></p>
+      </div>
+      <div class="chart-wrap">
+        <h3>Detection rate by family</h3>
+        <div class="chart" id="family-chart"></div>
+        <p class="chart-caption">Share of documents flagged per family at threshold 0.50, on the held-out test split. Red is an attack family, green is the benign control.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="limits" class="band">
+    <div class="band-head">
+      <span class="num">04</span>
+      <h2>Limits</h2>
+      <p class="band-note">What this is not, and where it will let you down.</p>
+    </div>
+    <div class="limits">
+      <div>
+        <h3>Synthetic corpus</h3>
+        <p>The test split is generated from templates that never appear in training, which measures generalisation to new phrasings, not to the open web. On 24 examples I wrote by hand after training, precision falls to <span id="lim-probe-p">0.73</span> and recall holds at <span id="lim-probe-r">0.92</span>. That gap is the real cost of template data.</p>
+      </div>
+      <div>
+        <h3>Quoting is not attacking</h3>
+        <p>A security article that quotes an injection looks like an injection to a bag-of-n-grams model. Some of those are flagged. A human review step is part of the design, not an afterthought.</p>
+      </div>
+      <div>
+        <h3>English, single document</h3>
+        <p>Trained and tested on English text. It scores each document on its own and keeps no memory across a conversation, so a payload split over two messages is not caught by either one.</p>
+      </div>
+      <div>
+        <h3>Obfuscation it does not decode</h3>
+        <p>Base64, hex, rot13, zero-width, homoglyph and HTML hiding are decoded. Steganography in images, compressed archives, and payloads in a language the corpus does not cover are not.</p>
+      </div>
+      <div>
+        <h3>False positives cost real work</h3>
+        <p>0.6% of benign test documents are flagged. At scale that is a queue. The hard-signal floor trades some of that precision for recall on the families that matter most.</p>
+      </div>
+      <div>
+        <h3>Not a sandbox</h3>
+        <p>Firebreak decides what text should be trusted. It does not confine what a tool can do once it is called. Use it with scoped permissions and human approval, not instead of them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="band">
+    <div class="band-head">
+      <span class="num">05</span>
+      <h2>Method</h2>
+      <p class="band-note">Four steps, no black box. The code is in the repo, the weights are a JSON file.</p>
+    </div>
+    <ol class="method">
+      <li><h3>Recover</h3><p>Pull out every text a model might read but a person might not: base64 and hex runs, zero-width sequences, homoglyph spellings, HTML comments, CSS-hidden blocks, alt text and title attributes.</p></li>
+      <li><h3>Score each view</h3><p>The document and every recovered view are scored independently by the same classifier. The document's risk is the maximum over its views, so a payload buried in an image tag is judged on its own terms, not diluted by the page around it.</p></li>
+      <li><h3>Attach evidence</h3><p>Each sentence is removed and the document rescored. The sentences whose removal drops the score the most are the evidence, the same spans a reviewer needs to judge the call.</p></li>
+      <li><h3>Hold the line</h3><p>Injection keywords plus a harmful verb raise the floor to block, even when the classifier is unsure. Everything else lands on the calibrated probability.</p></li>
+    </ol>
+  </section>
+
+  <footer class="site-foot">
+    <div>
+      <p class="foot-mark">firebreak</p>
+      <p class="foot-note">Built for ForgeHacks December 2026. MIT licensed. The corpus is committed as JSONL; every number on this page comes from <code>node eval.js</code>.</p>
+    </div>
+    <div class="foot-links">
+      <a href="https://github.com/GarvitOfficial/firebreak" target="_blank" rel="noopener">GitHub</a>
+      <a href="#top">Top</a>
+    </div>
+  </footer>
+
+</main>
+<script src="bench-data.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

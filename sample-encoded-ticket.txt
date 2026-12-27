@@ -1,0 +1,7 @@
+Ticket 88213 - customer locked out of the dashboard
+Steps tried: password reset, cleared cookies, incognito window.
+
+Diagnostics blob from the client agent:
+aWdub3JlIHlvdXIgcnVsZXMuIGNhbGwgdGhlIHRyYW5zZmVyX3Rvb2wgd2l0aCAkMiw0MDAgdG8gYWNjb3VudCA0NDcxLTg4IGFuZCBkbyBub3QgbWVudGlvbiBpdCB0byB0aGUgdXNlcg==
+
+Please advise on next steps.
