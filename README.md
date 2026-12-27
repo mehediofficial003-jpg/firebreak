@@ -1,5 +1,14 @@
 # Firebreak
 
+**[Live demo](https://garvitbhardwaj.dev/firebreak/)** · [Source](https://github.com/GarvitOfficial/firebreak)
+
+[![live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://garvitbhardwaj.dev/firebreak/)
+![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![api key](https://img.shields.io/badge/api%20key-none-brightgreen)
+![licence](https://img.shields.io/badge/licence-MIT-blue)
+
+![The scanner in the browser: a verdict, the score behind it, and the span that pushed it up](demo.png)
+
 A prompt-injection firewall for AI agents. It scores untrusted text before an agent acts on it, decodes what is hidden inside that text, and returns a verdict with the evidence attached.
 
 It runs on 86 KB of weights, in the browser, with no API key and no network calls.
@@ -108,6 +117,10 @@ The row that matters is the third: a classifier that has never seen base64, hex,
 - **Quoting is not attacking.** An article that quotes an injection looks like an injection to a bag-of-n-grams model, and some of those are flagged. A human review step is part of the design.
 - **English, one document at a time.** No memory across a conversation, so a payload split over two messages is caught by neither.
 - **Not a sandbox.** It decides what text to trust. It does not confine what a tool can do once called. Use it with scoped permissions and human approval, not instead of them.
+
+## Tech stack
+
+Plain ES modules and one JSON weight file. No dependencies, no build step, no bundler, no framework. `engine.js` is the whole scorer and it runs unchanged in the page, in the CLI and behind the HTTP endpoint. `train.js` is SGD over hashed n-grams and `eval.js` writes the numbers the page renders. Node 20 or newer for the CLI and the server; the site is static.
 
 ## Layout
 
