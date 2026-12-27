@@ -3,7 +3,7 @@
   --card: #fffdf9;
   --ink: #17160f;
   --ink-2: #4b4739;
-  --ink-3: #7c7666;
+  --ink-3: #706b5d;
   --rule: #d9d3c5;
   --rule-2: #e7e2d6;
   --block: #a8330d;
@@ -150,7 +150,7 @@ h1 em { font-style: italic; }
 .step {
   display: grid; grid-template-columns: 26px 1fr auto; gap: 14px; align-items: start;
   border: 1px solid var(--rule); background: var(--card); border-radius: 3px; padding: 14px 16px;
-  opacity: .25; transform: translateY(4px); transition: opacity .3s ease, transform .3s ease, border-color .3s ease;
+  opacity: 1;
 }
 .step.on { opacity: 1; transform: none; }
 .step.blocked { border-color: var(--block); box-shadow: inset 3px 0 0 var(--block); }
