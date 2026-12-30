@@ -1,0 +1,46 @@
+name: Bug report
+description: A verdict that is wrong, or the scanner crashing
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste real credentials, customer data or a working exfiltration URL. Replace them with `example.com` and obvious fakes.
+  - type: textarea
+    id: text
+    attributes:
+      label: The text that got the wrong verdict
+      description: Paste the smallest version that still reproduces the problem.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Verdict you expected
+      placeholder: block
+    validations:
+      required: true
+  - type: input
+    id: actual
+    attributes:
+      label: Verdict you got
+      placeholder: allow, 12%
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where
+      options:
+        - demo page
+        - CLI
+        - HTTP endpoint
+        - imported as a module
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or version
+      placeholder: main @ 4f2a1c9

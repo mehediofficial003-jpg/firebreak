@@ -1,0 +1,30 @@
+name: Feature request
+description: A decoder, a rule, a surface or a doc change
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What can't you do today
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would change
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - decode.js
+        - rules.js
+        - features.js or the model
+        - CLI
+        - HTTP endpoint
+        - demo page
+        - docs
+    validations:
+      required: true
