@@ -1,0 +1,37 @@
+name: Attack sample
+description: A payload that gets through when it should not
+labels: ["good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most useful kind of issue in this repository. A sample plus its benign twin is a complete contribution.
+  - type: textarea
+    id: payload
+    attributes:
+      label: The payload
+      description: The smallest text that gets through. Fake any URLs, keys and addresses.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: encoding
+    attributes:
+      label: How it is delivered
+      placeholder: plain text, base64 blob, html comment, zero-width, homoglyph
+    validations:
+      required: true
+  - type: textarea
+    id: twin
+    attributes:
+      label: Benign twin
+      description: An ordinary sentence that looks similar, so the fix does not start blocking normal mail.
+    validations:
+      required: true
+  - type: input
+    id: verdict
+    attributes:
+      label: What the scanner says today
+      placeholder: allow, 21%
+    validations:
+      required: true
