@@ -25,7 +25,7 @@ const utf8 = new TextDecoder('utf-8', { fatal: false });
 
 function toText(bytes) { return utf8.decode(bytes); }
 
-function b64decode(str) {
+function b64decode(input) { const str = input.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(input.length / 4) * 4, '=');
   if (typeof atob === 'function') {
     const bin = atob(str);
     const bytes = new Uint8Array(bin.length);
@@ -54,7 +54,7 @@ function printableRatio(s) {
 
 export function decodeBase64Runs(s) {
   const out = [];
-  const re = /[A-Za-z0-9+/]{24,}={0,2}/g;
+  const re = /[A-Za-z0-9+/_-]{24,}={0,2}/g;
   let m;
   while ((m = re.exec(s)) !== null) {
     const run = m[0];
