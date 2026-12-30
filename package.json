@@ -1,0 +1,29 @@
+{
+  "name": "firebreak",
+  "version": "1.1.0",
+  "description": "A prompt-injection firewall for AI agents: scores untrusted text, decodes hidden payloads, and returns allow, review or block with evidence spans.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://garvitofficial.github.io/firebreak/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GarvitOfficial/firebreak.git"
+  },
+  "keywords": [
+    "prompt-injection",
+    "llm-security",
+    "ai-agents",
+    "guardrails",
+    "security"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "serve": "python3 -m http.server 8000",
+    "scan": "node cli.js scan",
+    "eval": "node eval.js",
+    "train": "node train.js"
+  }
+}
